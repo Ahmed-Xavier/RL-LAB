@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3ee">
+  <title>RL Lab — Training Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="RL Lab home"><span class="brand-mark">RL</span><span>LAB<span class="brand-period">.</span></span></a>
+    <div class="topbar-center"><span class="crumb-muted">Workspace</span><span class="crumb-slash">/</span><strong>Training console</strong></div>
+    <div class="connection"><span class="live-dot"></span><span id="api-state">Connecting to mjlab</span><span class="connection-divider"></span><span class="gpu-icon">▣</span><span>Single GPU queue</span></div>
+  </header>
+  <main class="page-shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> REINFORCEMENT LEARNING WORKSPACE</div>
+        <h1>Give your robot<br><em>something to learn.</em></h1>
+        <p class="hero-copy">Configure a simulation, tune what good behavior means, and launch a training run. Your experiments stay organized in one place.</p>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a simulated robotic arm">
+        <div class="art-label"><span>SIMULATION</span><span class="art-label-dot"></span><span>MUJOCO WARP</span></div>
+        <svg viewBox="0 0 360 225" role="img" aria-hidden="true">
+          <defs><linearGradient id="armFill" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e8aa58"/><stop offset="1" stop-color="#c67838"/></linearGradient></defs>
+          <path class="gridline" d="M20 188H342M48 211H318M87 171v35M145 171v35M203 171v35M261 171v35M319 171v35"/>
+          <path d="M85 175h103l-10 15H75z" fill="#303b36"/><rect x="106" y="153" width="55" height="24" rx="7" fill="#3d4942"/>
+          <path d="M128 155l10-61 25-4 20 48-12 9-21-35-8 47z" fill="url(#armFill)" stroke="#9c5a2e" stroke-width="2"/>
+          <path d="M162 91l42-27 13 10-38 38z" fill="#d98c45" stroke="#9c5a2e" stroke-width="2"/>
+          <path d="M205 68l32-20 11 9-29 26z" fill="#e6a052" stroke="#9c5a2e" stroke-width="2"/>
+          <path d="M242 52l25-2 4 7-22 10z" fill="#313e38"/>
+          <circle cx="137" cy="94" r="10" fill="#f1c078" stroke="#95572f" stroke-width="3"/><circle cx="178" cy="108" r="8" fill="#f1c078" stroke="#95572f" stroke-width="3"/><circle cx="212" cy="72" r="7" fill="#f1c078" stroke="#95572f" stroke-width="3"/>
+          <path d="M274 180v-28h27v28M270 152h35l-5-11h-25z" fill="#748267"/><path d="M281 141l7-13 7 13" fill="#97a786"/>
+          <circle cx="287" cy="126" r="3" fill="#d6bf76"/><circle cx="175" cy="43" r="2" fill="#c1a865"/><circle cx="313" cy="94" r="2" fill="#c1a865"/>
+        </svg>
+        <div class="art-caption"><span class="art-caption-dot"></span> SO-ARM101 · 6 CONTROLLED JOINTS</div>
+      </div>
+    </section>
+    <div id="notice" class="notice hidden" role="status"></div>
+    <div class="workspace-grid">
+      <section class="builder card">
+        <div class="builder-heading">
+          <div><div class="section-kicker">NEW EXPERIMENT</div><h2>Set up a training run</h2></div>
+          <span class="step-count"><span>01</span> / 03</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Configuration level">
+          <button class="tab active" data-tab="basic" role="tab" aria-selected="true"><span class="tab-number">01</span> Basics</button>
+          <button class="tab" data-tab="rewards" role="tab" aria-selected="false"><span class="tab-number">02</span> Rewards <span class="tab-count" id="reward-count">—</span></button>
+          <button class="tab" data-tab="advanced" role="tab" aria-selected="false"><span class="tab-number">03</span> Advanced</button>
+        </div>
+        <form id="experiment-form">
+          <div class="tab-panel" data-panel="basic">
+            <div class="field-block">
+              <label for="task-select">Simulation task <span class="required">REQUIRED</span></label>
+              <select id="task-select" required><option value="">Loading registered tasks…</option></select>
+              <p class="help" id="task-help">Choose a robot and behavior to train. Task details come from the installed mjlab registry.</p>
+              <div class="task-facts" id="task-facts"></div>
+            </div>
+            <div class="field-block">
+              <div class="label-row"><label>Starting preset</label><span class="help-inline">Quick way to size your first run</span></div>
+              <div class="preset-row" id="preset-buttons"><button type="button" class="preset active" data-preset="quick_test"><span class="preset-icon">◷</span><span><b>Quick test</b><small>Fast setup check</small></span></button><button type="button" class="preset" data-preset="normal"><span class="preset-icon">◉</span><span><b>Normal</b><small>Balanced run</small></span></button><button type="button" class="preset" data-preset="long"><span class="preset-icon">↗</span><span><b>Long</b><small>More experience</small></span></button></div>
+            </div>
+            <div class="field-grid">
+              <div class="field-block"><label for="total-steps">Training steps</label><div class="input-wrap"><input id="total-steps" type="number" min="1000" max="100000000" value="2000" required><span class="input-unit">steps</span></div><p class="help">How many environment transitions to collect. Rounded to full PPO rollouts.</p></div>
+              <div class="field-block"><label for="num-envs">Parallel environments</label><div class="input-wrap"><input id="num-envs" type="number" min="1" max="2048" value="64" required><span class="input-unit">envs</span></div><p class="help">More environments use more GPU memory. Your 6 GB GPU has a hard limit of 2048.</p></div>
+              <div class="field-block"><label for="num-runs">Independent runs</label><input id="num-runs" type="number" min="1" max="20" value="1" required><p class="help">Repeat the experiment with separate run folders.</p></div>
+              <div class="field-block"><label for="models-per-run">Seeds per run</label><input id="models-per-run" type="number" min="1" max="20" value="1" required><p class="help">Each seed trains one separate model, one at a time.</p></div>
+            </div>
+            <label class="check-row"><input id="visualization" type="checkbox"><span class="check-ui"></span><span><b>Visualization requested</b><small>Saved with this experiment; live rendering is not connected yet.</small></span></label>
+          </div>
+          <div class="tab-panel hidden" data-panel="rewards">
+            <div class="panel-intro"><span class="panel-icon">✳</span><div><h3>What should the robot do well?</h3><p>These terms are loaded from the selected mjlab task. Turn a term off to set its weight to zero.</p></div></div>
+            <div id="reward-list" class="reward-list"><div class="empty-state">Choose a task to load its reward terms.</div></div>
+          </div>
+          <div class="tab-panel hidden" data-panel="advanced">
+            <div class="panel-intro"><span class="panel-icon">⌘</span><div><h3>Fine-tune PPO</h3><p>Leave fields blank to use the selected task's actual mjlab defaults.</p></div></div>
+            <div class="field-grid advanced-grid">
+              <div class="field-block"><label for="learning-rate">Learning rate</label><input id="learning-rate" type="number" min="0.000001" max="0.1" step="any" placeholder="Task default"><p class="help" id="learning-rate-help">PPO optimizer step size.</p></div>
+              <div class="field-block"><label for="gamma">Discount factor (gamma)</label><input id="gamma" type="number" min="0" max="1" step="any" placeholder="Task default"><p class="help">How strongly future rewards count.</p></div>
+              <div class="field-block"><label for="clip-range">Policy clip range</label><input id="clip-range" type="number" min="0.01" max="0.5" step="any" placeholder="Task default"><p class="help">mjlab names this PPO setting clip_param.</p></div>
+              <div class="field-block"><label for="entropy-coef">Entropy coefficient</label><input id="entropy-coef" type="number" min="0" max="1" step="any" placeholder="Task default"><p class="help">Encourages exploration during training.</p></div>
+              <div class="field-block"><label for="epochs">Learning epochs</label><input id="epochs" type="number" min="1" max="20" placeholder="Task default"><p class="help">PPO optimization passes per update.</p></div>
+              <div class="field-block"><label for="minibatches">Mini-batches</label><input id="minibatches" type="number" min="1" max="64" placeholder="Task default"><p class="help">How each rollout is divided for optimization.</p></div>
+              <div class="field-block"><label for="steps-per-env">Steps per environment</label><input id="steps-per-env" type="number" min="1" max="4096" placeholder="Task default"><p class="help">Rollout length per update.</p></div>
+              <div class="field-block"><label for="network-layers">Network layer widths</label><input id="network-layers" type="text" placeholder="Task default (e.g. 512, 256, 128)"><p class="help">Comma separated; applied to actor and critic.</p></div>
+              <div class="field-block"><label for="episode-length">Episode length</label><div class="input-wrap"><input id="episode-length" type="number" min="0.1" max="3600" step="any" placeholder="Task default"><span class="input-unit">seconds</span></div><p class="help">Optional override for the task's episode duration.</p></div>
+              <div class="field-block" id="action-scale-field"><label for="action-scale">Action scale</label><input id="action-scale" type="number" min="0.001" max="10" step="any" placeholder="Task default"><p class="help" id="action-scale-help">Only available for tasks with one scalar action scale.</p></div>
+            </div>
+          </div>
+          <div class="form-footer"><div class="queue-note"><span class="queue-glyph">≋</span><span>Runs launch <b>one at a time</b> to fit your GPU.</span></div><button id="launch-button" class="launch-button" type="submit"><span>Launch experiment</span><span class="launch-arrow">↗</span></button></div>
+        </form>
+      </section>
+      <aside class="runs-column">
+        <section class="card runs-card">
+          <div class="runs-heading"><div><div class="section-kicker">EXPERIMENT QUEUE</div><h2>Your runs <span id="run-count" class="run-count">0</span></h2></div><button id="refresh-button" class="icon-button" title="Refresh runs" aria-label="Refresh runs">↻</button></div>
+          <div id="runs-list" class="runs-list"><div class="empty-state"><div class="empty-orbit">◎</div><b>No experiments yet</b><span>Your launched runs will appear here.</span></div></div>
+        </section>
+        <section class="side-note"><div class="side-note-icon">i</div><div><b>New to RL?</b><p>Start with <strong>Quick test</strong> to make sure your task and runner are working before increasing the training steps.</p></div></section>
+        <div class="engine-stamp"><span class="stamp-mark">◈</span><span>POWERED BY <b>mjlab</b> <span class="stamp-sep">·</span> MUJOCO WARP</span><span class="stamp-version">PPO / RSL-RL</span></div>
+      </aside>
+    </div>
+    <footer class="page-footer"><span>RL LAB <span class="footer-dot">·</span> LOCAL TRAINING CONSOLE</span><span>Jobs and artifacts stay on this machine.</span></footer>
+  </main>
+</body>
+</html>

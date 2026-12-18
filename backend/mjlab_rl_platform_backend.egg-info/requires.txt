@@ -1,0 +1,4 @@
+fastapi<1,>=0.110
+pydantic<3,>=2.6
+uvicorn[standard]<1,>=0.27
+mjlab>=1.6.0
